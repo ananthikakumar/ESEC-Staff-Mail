@@ -230,46 +230,127 @@ button{
 
 
 button:hover{
-
     background:#3730a3;
-
 }
 
+/* Header brand */
+.header-brand{
+    display:flex;
+    align-items:center;
+    gap:16px;
+}
 
+.header-brand img{
+    width:58px;
+    height:58px;
+    object-fit:contain;
+    border-radius:50%;
+    background:white;
+    padding:4px;
+    box-shadow:0 3px 10px rgba(0,0,0,.15);
+}
 
+.menu-btn{
+    display:none;
+    margin-left:auto;
+    background:#4f46e5;
+    color:white;
+    border:none;
+    width:46px;
+    height:46px;
+    padding:0;
+    border-radius:10px;
+    font-size:20px;
+}
+
+.menu-btn:hover{
+    background:#3730a3;
+}
+
+/* Mobile */
 @media(max-width:900px){
 
-.sidebar{
+    .sidebar{
+        display:none !important;
+        z-index:2000;
+        width:250px;
+    }
 
-    width:70px;
+    .sidebar.open{
+        display:block !important;
+    }
 
+    .main{
+        margin-left:0 !important;
+        width:100% !important;
+        padding:15px !important;
+    }
+
+    .container{
+        width:100%;
+        min-width:0;
+    }
+
+    header{
+        padding:18px;
+        margin-bottom:18px;
+    }
+
+    .header-brand{
+        gap:10px;
+    }
+
+    .header-brand img{
+        width:48px;
+        height:48px;
+    }
+
+    header h1{
+        font-size:20px;
+        line-height:1.25;
+    }
+
+    header p{
+        font-size:13px;
+        margin-top:4px;
+    }
+
+    .menu-btn{
+        display:block;
+    }
+
+    .card{
+        padding:20px 16px;
+    }
+
+    .row{
+        flex-direction:column;
+        gap:16px;
+        margin-bottom:16px;
+    }
+
+    .card,
+    form{
+        width:100%;
+        max-width:100%;
+    }
+
+    input,
+    select,
+    textarea,
+    button{
+        width:100%;
+        max-width:100%;
+    }
+
+    input,
+    select,
+    textarea{
+        box-sizing:border-box;
+    }
 }
-
-
-.main{
-
-    margin-left:70px;
-    width:calc(100% - 70px);
-
-}
-
-
-.row{
-
-    flex-direction:column;
-
-}
-
-
-}
-
-
 </style>
-
 </head>
-
-
-
 <body>
 
 
@@ -338,16 +419,20 @@ Logout
 
 <header>
 
+<div class="header-brand">
 
-<h1>
-Erode Sengunthar Engineering College
-</h1>
+<img src="https://erode-sengunthar.ac.in/talentexam26/logo.png" alt="ESEC Logo">
 
+<div>
+<h1>Erode Sengunthar Engineering College</h1>
+<p>Staff Notes Management Portal</p>
+</div>
 
-<p>
-Staff Notes Management Portal
-</p>
+<button type="button" class="menu-btn" id="menuBtn">
+<i class="fa-solid fa-bars"></i>
+</button>
 
+</div>
 
 </header>
 
@@ -379,7 +464,7 @@ Department
 </label>
 
 
-<input 
+<input
 type="text"
 name="department"
 placeholder="Computer Science and Design"
@@ -505,7 +590,7 @@ Select File
 <input
     type="file"
     name="file"
-    accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z,image/*"
+    accept=".pdf,.ppt,.pptx,.xls,.xlsx,image/*"
     required>
 
 
@@ -547,22 +632,42 @@ Upload & Send
 </div>
 <script>
 
+const menuBtn = document.getElementById("menuBtn");
+const sidebar = document.querySelector(".sidebar");
+
+menuBtn.addEventListener("click", function(){
+    sidebar.classList.toggle("open");
+
+    const icon = menuBtn.querySelector("i");
+
+    if(sidebar.classList.contains("open")){
+        icon.classList.remove("fa-bars");
+        icon.classList.add("fa-xmark");
+    }else{
+        icon.classList.remove("fa-xmark");
+        icon.classList.add("fa-bars");
+    }
+});
+
+if (sessionStorage.getItem("staffLoggedIn") !== "true") {
+    window.location.replace("login.html");
+}
 // Upload Form
 document.getElementById("uploadForm").addEventListener("submit", async function(e) {
 
     e.preventDefault();
 
-    const formData = new FormData(this);
+   const formData = new FormData(this);
 
-    try {
+try {
 
-       let response = await fetch(
-    "http://localhost:5678/webhook-test/68a90837-cd3c-477e-9f81-9ee347737529",
-    {
-        method: "POST",
-        body: formData
-    }
-);
+    let response = await fetch(
+        "/webhook/cbe798d3-9685-43b4-9ad1-c6268260b4a0",
+        {
+            method: "POST",
+            body: formData
+        }
+    );
 
         if (response.ok) {
             alert("✅ Notes uploaded and sent successfully!");
